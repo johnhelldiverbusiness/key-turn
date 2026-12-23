@@ -2,6 +2,8 @@
 
 One alert shift in a Titan II missile complex, Christmas Eve 1983. You are the crew commander.
 
+**Play it: https://johnhelldiverbusiness.github.io/key-turn/** (a computer with a mouse and keyboard; about 40 MB to load)
+
 ![The desk](art/shots/desk.png)
 
 Fiction. Not made by or connected with the US Air Force; all codes, cards and messages are invented. See [SOURCES.md](SOURCES.md).
@@ -42,3 +44,5 @@ Shapes, wear and light are made in Blender by `art/scene.py`, `art/room.py`, `ar
 is what the deputy says here. three.js (MIT) is in `web/vendor/`.
 
 Rebuild: `blender -b --factory-startup -P art/bake.py -- 1` (about fifteen minutes). A quick still: `art/preview.py`.
+
+The playable page is the `gh-pages` branch, made from `web/`: `git subtree push --prefix web origin gh-pages`.
