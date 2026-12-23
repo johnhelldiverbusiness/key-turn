@@ -1,0 +1,1 @@
+{ "name": "key-turn", "private": true, "type": "module", "scripts": { "test": "node --test tests/", "serve": "python3 serve.py" } }

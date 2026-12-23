@@ -1,0 +1,5 @@
+__pycache__/
+node_modules/
+art/out/
+art/slice/
+.DS_Store

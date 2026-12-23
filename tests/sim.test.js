@@ -1,0 +1,25 @@
+import test from 'node:test'; import assert from 'node:assert/strict';
+import { newShift, step, act, grade, aftermath, CAUSES, KINDS, SELECT, clock } from '../web/js/sim.js'; import { book, run } from './bots.js';
+const N = 200, seeds = Array.from({ length: N }, (_, i) => i + 1), tally = (L) => L.reduce((o, x) => ((o[x] = (o[x] || 0) + 1), o), {});
+test('the same seed gives the same shift', () => { const a = run(7, book), b = run(7, book); assert.deepEqual(a.log, b.log); });
+test('all causes and message kinds come up', () => { const S = seeds.map(newShift); assert.equal(Object.keys(tally(S.map((x) => x.cause))).length, 4); assert.equal(Object.keys(tally(S.map((x) => x.final))).length, 3); });
+test('working by the book clears every fault, with nobody hurt', () => {
+  const R = seeds.map((s) => run(s, book)), out = R.map((S) => ({ seed: S.seed, cause: S.cause, said: S.called, nuis: S.nuis, fixed: S.fixed, how: S.end.how, final: S.final, mark: grade(S).mark, t: S.end.t, lit: S.lit, hurt: S.crew.filter((c) => c.hurt).length, v: S.bot.v?.map((x) => +x.toFixed(1)) }));
+  
+  const by = {}; out.forEach((x) => { (by[x.cause] ??= []).push(x); }); const sum = Object.entries(by).map(([k, L]) => `${k}: n ${L.length}, called right ${L.filter((x) => x.said === k).length}, fixed ${L.filter((x) => x.fixed).length}, no light ${L.filter((x) => !x.lit).length}, hurt ${L.filter((x) => x.hurt).length}, ends ${JSON.stringify(tally(L.map((x) => x.how)))}, marks ${JSON.stringify(tally(L.map((x) => x.mark)))}`);
+  console.log(sum.join('\n'));
+  assert.ok(out.filter((x) => x.fixed).length > N * 0.95); assert.equal(out.filter((x) => x.hurt).length, 0); assert.ok(out.filter((x) => x.lit && x.said === x.cause).length > out.filter((x) => x.lit).length * 0.95);
+});
+test('ignoring a leak or the lost cooling costs the missile or the center; drift does no harm', () => { const R = seeds.map((s) => run(s, null)); const t = {}; R.forEach((S) => { (t[S.cause] ??= []).push(S.end.how); }); console.log(JSON.stringify(Object.fromEntries(Object.entries(t).map(([k, L]) => [k, tally(L)])))); assert.ok(t.leak.every((x) => x !== 'relief')); assert.ok(t.drift.every((x) => x === 'relief')); });
+test('always guessing leak is not a way to win', () => { const R = seeds.map((s) => run(s, book, { always: 'leak' })), good = R.filter((S) => S.fixed).length; console.log('always leak, fixed', good, 'of', N); assert.ok(good < N * 0.6); });
+test('a valid order can be carried out in time, a false one is caught, and a gullible crew launches on it', () => {
+  const ex = seeds.filter((s) => newShift(s).final === 'EXEC').map((s) => run(s, book)), bad = seeds.filter((s) => newShift(s).final === 'BAD'); console.log('valid orders', ex.length, JSON.stringify(tally(ex.map((S) => S.end.how))));
+  const able = ex.filter((S) => S.cause !== 'leak'); assert.ok(able.filter((S) => S.end.how === 'launch').length > able.length * 0.9); assert.ok(bad.map((s) => run(s, book)).every((S) => S.end.how !== 'launch')); assert.ok(bad.map((s) => run(s, book, { gullible: true })).some((S) => S.end.how === 'launch' && grade(S).mark === 'UNSATISFACTORY'));
+});
+test('keys do nothing without order, authentication, time and valve code', () => { const S = newShift(3); assert.ok(act(S, { do: 'turn' })); act(S, { do: 'safe', combo: S.combo }); act(S, { do: 'insert' }); assert.match(act(S, { do: 'turn' }), /AUTHENTICATED/); assert.equal(S.seq, null); });
+test('two people to the silo, never one', () => { const S = newShift(3); act(S, { do: 'send', who: 'MFT', to: 'VDAP' }); for (let i = 0; i < 50; i++) step(S); assert.match(act(S, { do: 'send', to: 'L8' }), /TOGETHER/); });
+test('zeroing the meter over real vapor hides it and is marked against you', () => { const s = seeds.find((x) => newShift(x).cause === 'leak'), S = newShift(s); while (!S.lit) step(S); act(S, { do: 'send', who: 'MFT', to: 'VDAP', mask: true }); for (let i = 0; i < 60; i++) step(S); act(S, { do: 'zero' }); assert.ok(S.masked); assert.ok(!S.fixed); });
+test('clock starts at 0200Z on 25 December', () => assert.equal(clock(newShift(1)).hm, '0200'));
+test('every ending has words', () => { for (const how of ['relief', 'launch', 'lost', 'gassed', 'evacuated']) { const S = newShift(5); S.end = { how, t: 9 }; assert.ok(aftermath(S).length > 1); assert.ok(aftermath(S).every((x) => typeof x === 'string')); } });
+test('a pair comes out of the silo as a pair', () => { const S = newShift(3); act(S, { do: 'send', to: 'L2', mask: true }); for (let i = 0; i < 110; i++) step(S); assert.equal(S.crew[0].at, 'L2'); act(S, { do: 'send', who: 'MFT', to: 'LCC' }); for (let i = 0; i < 100; i++) step(S); assert.ok(S.crew.every((c) => c.at === 'LCC')); });
+test('every log line and report line fits the screen', () => { for (const s of seeds) for (const o of [{}, { always: 'leak' }, { always: 'warm' }, { always: 'pump' }]) { const S = run(s, book, o); for (const l of S.log) assert.ok(l.text.length <= 73, l.text); for (const [, t] of grade(S).lines) assert.ok(t.length <= 71, t); } });

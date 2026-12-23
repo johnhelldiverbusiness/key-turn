@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>KEY TURN</title><link rel="icon" href="data:,">
+<style>
+@font-face { font-family: "IBM EGA"; src: url("fonts/ibm-ega-8x14.woff") format("woff"); }
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+#room { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; touch-action: none; }
+#tube { position: fixed; left: 0; top: 0; opacity: 0; pointer-events: none; z-index: -1; } #glass { display: none; }
+#live { position: absolute; left: -9999px; }
+#say { position: fixed; left: 50%; bottom: 3.2vh; transform: translateX(-50%); width: max-content; max-width: 94vw; text-align: center; font: 16px/22px "IBM EGA", monospace; color: #ffd08a; text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 8px #000; pointer-events: none; white-space: pre-wrap; padding: 5px 14px; background: rgba(6, 6, 5, .72); }
+#say:empty { display: none; }
+#say b { font-weight: normal; color: #fff1d0; } #say i { font-style: normal; color: #b8894c; } #say .big { font-size: 32px; line-height: 40px; color: #fff1d0; }
+</style><script type="importmap">{ "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/jsm/" } }</script></head>
+<body><canvas id="room" tabindex="0" aria-label="Commander's desk, Titan II control center"></canvas><div id="tube"><canvas id="c" width="640" height="350"></canvas><div id="glass"></div></div><div id="live" aria-live="polite"></div><div id="say">WARMING UP</div>
+<script type="module" src="js/desk.js"></script></body></html>

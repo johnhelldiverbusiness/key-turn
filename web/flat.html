@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>KEY TURN</title><link rel="icon" href="data:,">
+<style>
+@font-face { font-family: "IBM EGA"; src: url("fonts/ibm-ega-8x14.woff") format("woff"); }
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+#tube { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+canvas { display: block; image-rendering: pixelated; outline: none; }
+#glass { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(rgba(0,0,0,.26) 0 1px, transparent 1px calc(1px * var(--s))); }
+#glass[hidden] { display: none; }
+#live { position: absolute; left: -9999px; }
+</style></head>
+<body><div id="tube"><canvas id="c" width="640" height="350" tabindex="0" aria-label="Titan II control center"></canvas><div id="glass"></div></div><div id="live" aria-live="polite"></div>
+<script type="module" src="js/app.js"></script></body></html>
